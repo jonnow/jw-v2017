@@ -1,20 +1,30 @@
-# Simple workflow for deploying static content to GitHub Pages
 name: Deploy static website
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["master"]
-    
+
 jobs:
-  - name: FTP Deploy
-  uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-  with:
-    server: ${{ secrets.FTP_HOST }}
-    username: ${{ secrets.FTP_USERNAME }}
-    password: ${{ secrets.FTP_PASSWORD }}
-    port: 21
-    protocol: ftp
-    server-dir: ${{ secrets.FTP_PATH }}
-    # How verbose should the information be - minimal, standard, or verbose
-    log-level: standard
+  web-deploy:
+    name: Deploy to HostMedia FTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get latest code
+        uses: actions/checkout@v4
+
+      - name: FTP Deploy
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftps
+          server-dir: ${{ secrets.FTP_PATH }}
+          log-level: standard
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .DS_Store
+            Archive.zip
